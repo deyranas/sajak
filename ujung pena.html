@@ -1,0 +1,381 @@
+<<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sajak & Simfoni Studio | Pro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap');
+
+        :root {
+            --primary: #4e7cb8;
+            --dark: #191414;
+            --accent: #6c5ce7;
+            --bg-body: #f1f2f6;
+            --paper-bg: #ffffff;
+            --paper-text: #191414;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--dark);
+            transition: background 0.3s;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: rgb(172, 199, 229); padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .nav-links button {
+            background: none; border: none; padding: 10px 20px;
+            cursor: pointer; font-weight: 600; color: #7f8c8d;
+            transition: 0.3s;
+        }
+
+        .nav-links button.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+        /* --- SECTIONS --- */
+        .section { display: none; padding: 40px; min-height: 90vh; }
+        .section.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- EDITOR LAYOUT --- */
+        .editor-layout { display: flex; gap: 30px; max-width: 1250px; margin: 0 auto; }
+        
+        .sidebar { 
+            width: 320px; background: white; padding: 25px; 
+            border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+            height: 80vh; overflow-y: auto;
+        }
+        
+        .paper-container { flex-grow: 1; display: flex; justify-content: center; }
+
+        .paper {
+            width: 600px; min-height: 800px; 
+            background: var(--paper-bg); color: var(--paper-text); 
+            padding: 70px; box-shadow: 0 15px 50px rgba(0,0,0,0.1); 
+            position: relative; cursor: crosshair; overflow: hidden;
+            transition: all 0.5s ease; border-radius: 4px;
+        }
+
+        /* --- THEME BUTTONS --- */
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 15px; }
+        .theme-btn { 
+            padding: 10px; border: 1px solid #ddd; border-radius: 8px; 
+            cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: 0.3s;
+        }
+        .theme-btn:hover { transform: scale(1.05); }
+
+        /* --- MASCOT --- */
+        .mascot-item {
+            position: absolute; font-size: 2.8rem; user-select: none;
+            cursor: pointer; animation: floatAnim 3s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(8deg); }
+        }
+
+        /* --- MUSIC PLAYER --- */
+        .music-player {
+            position: fixed; bottom: 20px; left: 20px;
+            width: 300px; background: var(--dark); color: white;
+            padding: 15px; border-radius: 12px; display: flex;
+            align-items: center; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 2000;
+        }
+
+        .album-art {
+            width: 50px; height: 50px; background: var(--primary);
+            border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+
+        .play-btn {
+            background: white; border: none; width: 35px; height: 35px;
+            border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Form Utils */
+        .hero-btn { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 50px; cursor: pointer; font-weight: bold; width: 100%; }
+        textarea { width: 100%; height: 120px; margin: 10px 0; border-radius: 8px; border: 1px solid #ddd; padding: 10px; box-sizing: border-box; font-family: 'Inter'; }
+        input[type="text"], select { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
+        label { font-size: 0.75rem; font-weight: bold; color: #888; letter-spacing: 1px; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div style="font-family: 'Playfair Display'; font-size: 1.8rem; font-weight: bold; color: var(--primary);">SajakStudio</div>
+        <div class="nav-links">
+            <button onclick="showSection('welcome')" id="nav-welcome" class="active">Beranda</button>
+            <button onclick="showSection('write')" id="nav-write">Tulis Karya</button>
+            <button onclick="showSection('gallery')" id="nav-gallery">Lihat Hasil</button>
+        </div>
+    </nav>
+
+    <div id="welcome" class="section active" style="text-align: center; padding-top: 80px;">
+        <h1 style="font-family: 'Playfair Display'; font-size: 4.5rem; margin: 0;">Rangkai Kata, <br>Ciptakan Rasa.</h1>
+        <p style="color: #636e72; font-size: 1.2rem; margin-bottom: 30px;">Studio puisi interaktif dengan musik dan dekorasi karakter estetik.</p>
+        <button class="hero-btn" onclick="showSection('write')" style="width: auto; padding: 20px 50px; font-size: 1.1rem;">Mulai Menulis</button>
+    </div>
+
+    <div id="write" class="section">
+        <div class="editor-layout">
+            <div class="sidebar">
+                <label>JUDUL PUISI</label>
+                <input type="text" id="inTitle" placeholder="Ketik judul..." oninput="update()">
+                
+                <label>ISI SAJAK</label>
+                <textarea id="inContent" placeholder="Tuangkan isi hatimu..." oninput="update()"></textarea>
+                
+                <label>TEMA KERTAS ESTETIK</label>
+                <div class="theme-grid">
+                    <button class="theme-btn" style="background: #ffffff; color: #333;" onclick="changeTheme('#ffffff', '#191414')">Classic</button>
+                    <button class="theme-btn" style="background: #fdf6e3; color: #657b83;" onclick="changeTheme('#fdf6e3', '#657b83')">Vintage</button>
+                    <button class="theme-btn" style="background: #2d3436; color: #dfe6e9;" onclick="changeTheme('#2d3436', '#dfe6e9')">Midnight</button>
+                    <button class="theme-btn" style="background: #191414; color: #1db954;" onclick="changeTheme('#191414', '#1db954')">Spotify</button>
+                    <button class="theme-btn" style="background: #fee1e8; color: #9a0036;" onclick="changeTheme('#fee1e8', '#9a0036')">Rose</button>
+                    <button class="theme-btn" style="background: #e0f7fa; color: #006064;" onclick="changeTheme('#e0f7fa', '#006064')">Ocean</button>
+                </div>
+
+                <label>PILIH KARAKTER</label>
+                <select id="charPicker">
+                    <optgroup label="Hewan Lucu">
+                        <option value="😺">😺 Kucing</option> <option value="🐰">🐰 Kelinci</option>
+                        <option value="🦊">🦊 Rubah</option> <option value="🐼">🐼 Panda</option>
+                        <option value="🦉">🦉 Burung Hantu</option> <option value="🐸">🐸 Katak</option>
+                    </optgroup>
+                    <optgroup label="Alam & Langit">
+                        <option value="🌙">🌙 Bulan</option> <option value="⭐">⭐ Bintang</option>
+                        <option value="🌸">🌸 Sakura</option> <option value="☁️">☁️ Awan</option>
+                        <option value="🌈">🌈 Pelangi</option> <option value="🌊">🌊 Ombak</option>
+                        <option value="🍄">🍄 Jamur</option> <option value="🌻">🌻 Matahari</option>
+                    </optgroup>
+                    <optgroup label="Fantasi">
+                        <option value="👻">👻 Hantu</option> <option value="🦄">🦄 Unicorn</option>
+                        <option value="🐉">🐉 Naga</option> <option value="🧚">🧚 Peri</option>
+                        <option value="👽">👽 Alien</option> <option value="🛸">🛸 UFO</option>
+                        <option value="🤖">🤖 Robot</option> <option value="✨">✨ Kilauan</option>
+                    </optgroup>
+                    <optgroup label="Objek Estetik">
+                        <option value="☕">☕ Kopi</option> <option value="🖋️">🖋️ Pena</option>
+                        <option value="📚">📚 Buku</option> <option value="🕯️">🕯️ Lilin</option>
+                        <option value="🎨">🎨 Palet Lukis</option> <option value="🎻">🎻 Biola</option>
+                        <option value="💌">💌 Surat</option> <option value="🎈">🎈 Balon</option>
+                    </optgroup>
+                </select>
+                <p style="font-size: 0.7rem; color: #999; margin-top: -10px;">*Klik di kertas untuk menaruh karakter</p>
+
+                <label>MUSIK LATAR</label>
+                <select id="musicPicker" onchange="changeMusic()">
+                    <option value="lofi">Chill Lo-Fi Beats</option>
+                    <option value="rain">Hujan di Malam Hari</option>
+                    <option value="piano">Solo Piano Melancholy</option>
+                    <option value="nature">Hutan & Burung</option>
+                </select>
+
+                <button class="hero-btn" onclick="savePoem()" style="margin-top: 10px;">Simpan Karya</button>
+            </div>
+
+            <div class="paper-container">
+                <div class="paper" id="paper" onclick="addChar(event)">
+                    <h1 id="outTitle" style="font-family: 'Playfair Display'; font-size: 3.5rem; margin: 0 0 30px 0;">Judul Karya</h1>
+                    <div id="outContent" style="font-family: 'Lora'; font-size: 1.4rem; line-height: 2; white-space: pre-wrap;">Mulai mengetik perasaanmu di sini...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="gallery" class="section">
+        <h2 style="text-align: center; font-family: 'Playfair Display'; font-size: 3rem; margin-bottom: 40px;">Arsip Sajak</h2>
+        <div id="galleryGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto;"></div>
+    </div>
+
+    <div class="music-player">
+        <div class="album-art" id="art">🎵</div>
+        <div class="track-info">
+            <div class="track-name" id="trackName">Chill Lo-Fi Beats</div>
+            <div class="track-desc">SajakStudio Radio</div>
+        </div>
+        <button class="play-btn" onclick="togglePlay()" id="playBtn">▶</button>
+        <audio id="bgAudio" loop>
+            <source id="audioSource" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <script>
+        // Navigasi
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('nav-' + id).classList.add('active');
+            if(id === 'gallery') renderGallery();
+        }
+
+        // Live Update
+        function update() {
+            document.getElementById('outTitle').innerText = document.getElementById('inTitle').value || "Judul Karya";
+            document.getElementById('outContent').innerText = document.getElementById('inContent').value || "Mulai mengetik...";
+        }
+
+        // Ganti Tema
+        function changeTheme(paperCol, textCol) {
+            const paper = document.getElementById('paper');
+            paper.style.backgroundColor = paperCol;
+            paper.style.color = textCol;
+        }
+
+        // Tambah Karakter
+        function addChar(e) {
+            if (e.target.classList.contains('mascot-item')) { 
+                e.target.remove(); 
+                return; 
+            }
+            const paper = document.getElementById('paper');
+            const rect = paper.getBoundingClientRect();
+            const char = document.getElementById('charPicker').value;
+            
+            const el = document.createElement('div');
+            el.className = 'mascot-item';
+            el.innerText = char;
+            el.style.left = (e.clientX - rect.left - 30) + 'px';
+            el.style.top = (e.clientY - rect.top - 30) + 'px';
+            paper.appendChild(el);
+        }
+
+        // Musik Logika
+        const audio = document.getElementById('bgAudio');
+        let isPlaying = false;
+
+        function togglePlay() {
+            if(isPlaying) {
+                audio.pause();
+                document.getElementById('playBtn').innerText = "▶";
+            } else {
+                audio.play();
+                document.getElementById('playBtn').innerText = "⏸";
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function changeMusic() {
+            const mode = document.getElementById('musicPicker').value;
+            const sources = {
+                lofi: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                rain: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                piano: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+                nature: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+            };
+            const names = { lofi: "Chill Lo-Fi", rain: "Rainy Night", piano: "Deep Piano", nature: "Forest Ambience" };
+            
+            document.getElementById('audioSource').src = sources[mode];
+            document.getElementById('trackName').innerText = names[mode];
+            audio.load();
+            if(isPlaying) audio.play();
+        }
+
+        // Penyimpanan
+        function savePoem() {
+            const title = document.getElementById('inTitle').value || "Tanpa Judul";
+            const content = document.getElementById('inContent').value;
+            if(!content) return alert("Puisimu masih kosong!");
+
+            const poem = { title, content, date: new Date().toLocaleDateString('id-ID') };
+            let list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+            list.push(poem);
+            localStorage.setItem('myArchive', JSON.stringify(list));
+            
+            alert("Sajakmu telah tersimpan di arsip.");
+            showSection('gallery');
+        }
+
+        function renderGallery() {
+            const container = document.getElementById('galleryGrid');
+            const list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+            
+            if(list.length === 0) {
+                container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; color: #888;'>Belum ada sajak yang disimpan.</p>";
+                return;
+            }
+
+            container.innerHTML = list.map((p, i) => `
+                <div style="background:white; padding:30px; border-radius:20px; box-shadow:0 10px 20px rgba(0,0,0,0.05); border-top: 5px solid var(--primary)">
+                    <h3 style="margin:0 0 10px 0; font-family: 'Playfair Display'; font-size: 1.5rem;">${p.title}</h3>
+                    <p style="font-size:0.85rem; color:#888; margin-bottom: 15px;">Dibuat: ${p.date}</p>
+                    <p style="font-family: 'Lora'; line-height: 1.6; color:#444">${p.content.substring(0, 100)}...</p>
+                    <button onclick="deleteP(${i})" style="color:#ff4757; background:none; border:none; cursor:pointer; font-weight: bold; padding:0; margin-top: 10px;">Hapus Karya</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteP(i) {
+            if(confirm("Hapus sajak ini dari arsip?")) {
+                let list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+                list.splice(i, 1);
+                localStorage.setItem('myArchive', JSON.stringify(list));
+                renderGallery();
+            }
+        }
+     // -- GALLERY & EDIT LOGIC --
+        function savePoem() {
+            const title = document.getElementById('inTitle').value || "Tanpa Judul";
+            const content = document.getElementById('inContent').value;
+            if(!content) return alert("Puisimu kosong!");
+            const poem = { title, content, date: new Date().toLocaleDateString('id-ID') };
+            let list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+            list.push(poem);
+            localStorage.setItem('myArchive', JSON.stringify(list));
+            alert("Tersimpan!");
+            showSection('gallery');
+        }
+
+        function renderGallery() {
+            const container = document.getElementById('galleryGrid');
+            const list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+            container.innerHTML = list.length === 0 ? "<p>Belum ada karya.</p>" : list.map((p, i) => `
+                <div style="background:white; padding:25px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.05); border-top:5px solid var(--primary)">
+                    <h3 style="margin:0; font-family:'Playfair Display'">${p.title}</h3>
+                    <p style="font-size:0.8rem; color:#888">${p.date}</p>
+                    <p style="font-family:'Lora'; line-height:1.5">${p.content.substring(0, 80)}...</p>
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <button onclick="editPoem(${i})" style="color:var(--primary); background:none; border:none; cursor:pointer; font-weight:bold;">Edit</button>
+                        <button onclick="deleteP(${i})" style="color:red; background:none; border:none; cursor:pointer; font-weight:bold;">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editPoem(index) {
+            const list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+            const p = list[index];
+            document.getElementById('inTitle').value = p.title;
+            document.getElementById('inContent').value = p.content;
+            update();
+            showSection('write');
+            if(confirm("Hapus versi lama di galeri agar tidak duplikat?")) {
+                list.splice(index, 1);
+                localStorage.setItem('myArchive', JSON.stringify(list));
+            }
+        }
+
+        function deleteP(i) {
+            if(confirm("Hapus?")) {
+                let list = JSON.parse(localStorage.getItem('myArchive') || "[]");
+                list.splice(i, 1);
+                localStorage.setItem('myArchive', JSON.stringify(list));
+                renderGallery();
+            }
+        }
+    </script>
+</body>
+</html>
